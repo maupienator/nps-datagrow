@@ -13,7 +13,7 @@ const questions = [
     min: 0,
     max: 10,
     bot: (name, grower) =>
-      `Hoi ${name}! 👋 Fijn dat de samenwerking met **${grower}** een vervolg krijgt.\n\nIk stel je een paar korte vragen over hoe de samenwerking bevalt — het duurt minder dan 2 minuten.\n\nOp een schaal van **0 tot 10**: hoe waarschijnlijk is het dat je Datagrow aanbeveelt aan een collega of ander bedrijf?`,
+      `Hoi ${name}! 👋 Fijn dat de samenwerking met **${grower}** een vervolg krijgt.\n\nIk stel je een aantal vragen over hoe de samenwerking bevalt — neem gerust de tijd om uitgebreid te antwoorden.\n\nOp een schaal van **0 tot 10**: hoe waarschijnlijk is het dat je Datagrow aanbeveelt aan een collega of ander bedrijf?`,
     label: "0 = zeer onwaarschijnlijk · 10 = zeer waarschijnlijk",
   },
   {
@@ -21,40 +21,49 @@ const questions = [
     type: "text",
     bot: (_, __, prev) => {
       const score = prev?.nps;
-      if (score >= 9) return `Super, een **${score}**! Wat maakt de samenwerking zo waardevol voor jou?`;
-      if (score >= 7) return `Bedankt voor je **${score}**. Wat zou ons naar een 10 brengen?`;
-      return `Bedankt voor je eerlijkheid — een **${score}**. Wat kunnen we beter doen?`;
+      if (score >= 7)
+        return `Bedankt voor je **${score}**! Kun je me vertellen over een specifieke recente ervaring met Datagrow die er echt uitspringt en heeft bijgedragen aan je score?`;
+      return `Bedankt voor je eerlijkheid — een **${score}**. Kun je me vertellen over een moment recentelijk waarop dingen niet zo soepel verliepen als je had gehoopt met Datagrow, en welke impact dat had?`;
     },
-    placeholder: "Typ je toelichting...",
+    placeholder: "Beschrijf een concrete ervaring...",
   },
   {
-    id: "grower_score",
-    type: "score",
-    min: 1,
-    max: 10,
-    bot: (_, grower) => `Hoe tevreden ben je met de bijdrage van **${grower}** tot nu toe?`,
-    label: "1 = zeer ontevreden · 10 = zeer tevreden",
+    id: "grower_positive",
+    type: "text",
+    bot: (_, grower) =>
+      `Kun je me vertellen over een specifiek moment recentelijk waarop de bijdrage van **${grower}** een significant positieve impact had op je werk of projectdoelen?`,
+    placeholder: "Beschrijf een concreet voorbeeld...",
   },
   {
-    id: "datagrow_score",
-    type: "score",
-    min: 1,
-    max: 10,
-    bot: () => `En hoe ervaar je het contact met ons als partij — communicatie, bereikbaarheid, support?`,
-    label: "1 = zeer ontevreden · 10 = zeer tevreden",
+    id: "grower_improve",
+    type: "text",
+    bot: (_, grower) =>
+      `En aan de andere kant — kun je je gevallen herinneren waarin je vond dat de aanpak van **${grower}** anders of verbeterd had kunnen worden?`,
+    placeholder: "Beschrijf wat er beter had gekund...",
+    optional: true,
+  },
+  {
+    id: "datagrow_collab",
+    type: "text",
+    bot: () =>
+      `Kun je een recente interactie of situatie beschrijven waarin je contact opnam met Datagrow voor communicatie, ondersteuning of bereikbaarheid? Loop met me door wat er gebeurde, en hoe die ervaring voor je was.`,
+    placeholder: "Beschrijf je ervaring met Datagrow...",
   },
   {
     id: "improvement",
     type: "text",
-    bot: () => `Is er iets dat we beter kunnen doen? *(optioneel — druk op Enter om over te slaan)*`,
-    placeholder: "Typ een suggestie of druk Enter om over te slaan...",
+    bot: () =>
+      `Zijn er de afgelopen maanden specifieke uitdagingen of frustraties geweest die je hebt ervaren, waarbij je vond dat Datagrow andere of aanvullende ondersteuning had kunnen bieden? *(optioneel — druk op Enter om over te slaan)*`,
+    placeholder: "Beschrijf eventuele uitdagingen...",
     optional: true,
   },
   {
     id: "expansion",
-    type: "choice",
-    bot: () => `Zijn er binnen jouw team of organisatie andere plekken waar data-expertise van pas zou komen?`,
-    choices: ["Ja, zeker!", "Misschien, vertel me meer", "Nee, niet nu"],
+    type: "text",
+    bot: () =>
+      `Zijn er, naast ons huidige werk, recentelijk uitdagingen of initiatieven geweest binnen andere teams of afdelingen in je organisatie waarbij je dacht: 'Als we hier maar meer data-expertise hadden...'? *(optioneel — druk op Enter om over te slaan)*`,
+    placeholder: "Beschrijf eventuele mogelijkheden...",
+    optional: true,
   },
 ];
 
@@ -134,8 +143,8 @@ function ResultsSummary({ answers, managerName, growerName }) {
   const [copied, setCopied] = useState(null);
   const date = new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
   const { label: npsType, color: npsColor } = npsLabel(answers.nps);
-  const expansionFlag = answers.expansion === "Ja, zeker!" || answers.expansion === "Misschien, vertel me meer";
-  const improvement = answers.improvement && answers.improvement !== "(overgeslagen)" ? answers.improvement : "—";
+  const fmt = (val) => val && val !== "(overgeslagen)" ? val : "—";
+  const expansionFlag = fmt(answers.expansion) !== "—";
 
   const plainText =
 `NPS Survey — Datagrow
@@ -144,23 +153,29 @@ Manager: ${managerName}
 Grower: ${growerName}
 
 NPS-score: ${answers.nps}/10 (${npsType})
-Toelichting: ${answers.nps_reason || "—"}
+Toelichting: ${fmt(answers.nps_reason)}
 
-Tevredenheid Grower: ${answers.grower_score}/10
-Tevredenheid Datagrow: ${answers.datagrow_score}/10
+Grower — positieve impact: ${fmt(answers.grower_positive)}
+Grower — verbeterpunten: ${fmt(answers.grower_improve)}
 
-Verbeterpunten: ${improvement}
+Samenwerking Datagrow: ${fmt(answers.datagrow_collab)}
 
-Uitbreidingssignaal: ${answers.expansion}${expansionFlag ? "\n⚠️ Actie vereist: opvolgen binnen 48 uur (Stap 6 SOP)" : ""}`;
+Uitdagingen / verbeterpunten: ${fmt(answers.improvement)}
+
+Uitbreidingsmogelijkheden: ${fmt(answers.expansion)}${expansionFlag ? "\n⚠️ Actie vereist: opvolgen binnen 48 uur (Stap 6 SOP)" : ""}`;
 
   const slackText =
 `*NPS Survey afgerond* — ${date}
 *Manager:* ${managerName}  |  *Grower:* ${growerName}
 
-*NPS:* ${answers.nps}/10 (${npsType}) — _${answers.nps_reason || "geen toelichting"}_
-*Grower score:* ${answers.grower_score}/10  |  *Datagrow score:* ${answers.datagrow_score}/10
-*Verbeterpunt:* ${improvement}
-*Uitbreiding:* ${answers.expansion}${expansionFlag ? "\n\n:warning: Uitbreidingssignaal — opvolgen binnen 48 uur" : ""}`;
+*NPS:* ${answers.nps}/10 (${npsType}) — _${fmt(answers.nps_reason)}_
+
+*Grower — positieve impact:* ${fmt(answers.grower_positive)}
+*Grower — verbeterpunten:* ${fmt(answers.grower_improve)}
+
+*Samenwerking Datagrow:* ${fmt(answers.datagrow_collab)}
+*Uitdagingen:* ${fmt(answers.improvement)}
+*Uitbreidingsmogelijkheden:* ${fmt(answers.expansion)}${expansionFlag ? "\n\n:warning: Uitbreidingssignaal — opvolgen binnen 48 uur" : ""}`;
 
   const mailSubject = `NPS Survey — ${growerName} / ${managerName} — ${date}`;
   const mailBody = plainText;
@@ -209,25 +224,22 @@ Uitbreidingssignaal: ${answers.expansion}${expansionFlag ? "\n⚠️ Actie verei
         <div style={{ fontSize: 13, color: "#94A3B8", marginTop: 2 }}>{date}</div>
       </div>
 
-      {/* Score cards */}
+      {/* Score card */}
       <div style={{ padding: "20px 24px 8px" }}>
         <div style={{ display: "flex", gap: 10, marginBottom: 20, flexWrap: "wrap" }}>
-          {[
-            { label: "NPS", value: `${answers.nps}/10`, sub: npsType, color: npsColor },
-            { label: "Grower", value: `${answers.grower_score}/10`, color: "#3B82F6" },
-            { label: "Datagrow", value: `${answers.datagrow_score}/10`, color: "#8B5CF6" },
-          ].map(({ label, value, sub, color }) => (
-            <div key={label} style={{ flex: 1, minWidth: 90, background: "#f8fafc", borderRadius: 14, padding: "14px 16px", textAlign: "center" }}>
-              <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</div>
-              <div style={{ fontSize: 26, fontWeight: 800, color, margin: "4px 0 4px" }}>{value}</div>
-              {sub && <div style={{ fontSize: 11, fontWeight: 700, color, background: `${color}18`, padding: "2px 8px", borderRadius: 20, display: "inline-block" }}>{sub}</div>}
-            </div>
-          ))}
+          <div style={{ flex: 1, minWidth: 90, background: "#f8fafc", borderRadius: 14, padding: "14px 16px", textAlign: "center" }}>
+            <div style={{ fontSize: 11, color: "#94A3B8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>NPS</div>
+            <div style={{ fontSize: 26, fontWeight: 800, color: npsColor, margin: "4px 0 4px" }}>{answers.nps}/10</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: npsColor, background: `${npsColor}18`, padding: "2px 8px", borderRadius: 20, display: "inline-block" }}>{npsType}</div>
+          </div>
         </div>
 
-        <Row label="NPS toelichting" value={answers.nps_reason || "—"} />
-        <Row label="Verbeterpunten" value={improvement} />
-        <Row label="Uitbreidingssignaal" value={answers.expansion} valueColor={expansionFlag ? "#D97706" : undefined} />
+        <Row label="NPS toelichting" value={fmt(answers.nps_reason)} />
+        <Row label="Grower — positief" value={fmt(answers.grower_positive)} />
+        <Row label="Grower — verbeter" value={fmt(answers.grower_improve)} />
+        <Row label="Samenwerking Datagrow" value={fmt(answers.datagrow_collab)} />
+        <Row label="Uitdagingen" value={fmt(answers.improvement)} />
+        <Row label="Uitbreidingsmogelijkheden" value={fmt(answers.expansion)} valueColor={expansionFlag ? "#D97706" : undefined} />
       </div>
 
       {/* Action flag */}
