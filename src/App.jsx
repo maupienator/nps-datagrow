@@ -13,7 +13,7 @@ const questions = [
     min: 0,
     max: 10,
     bot: (name, grower) =>
-      `Hoi ${name}! 👋 Fijn dat de samenwerking met **${grower}** een vervolg krijgt.\n\nIk stel je een aantal vragen over hoe de samenwerking bevalt — neem gerust de tijd om uitgebreid te antwoorden.\n\nOp een schaal van **0 tot 10**: hoe waarschijnlijk is het dat je Datagrow aanbeveelt aan een collega of ander bedrijf?`,
+      `Hoi ${name}! 👋 Fijn dat de samenwerking met **${grower}** een vervolg krijgt.\n\nIk stel je een aantal vragen over hoe de samenwerking bevalt — neem gerust de tijd om uitgebreid te antwoorden.\n\nOp een schaal van **0 tot 10**: hoe waarschijnlijk is het dat je Datagrow aanbeveelt bij een collega of ander bedrijf?`,
     label: "0 = zeer onwaarschijnlijk · 10 = zeer waarschijnlijk",
   },
   {
@@ -22,8 +22,8 @@ const questions = [
     bot: (_, __, prev) => {
       const score = prev?.nps;
       if (score >= 7)
-        return `Bedankt voor je **${score}**! Kun je me vertellen over een specifieke recente ervaring met Datagrow die er echt uitspringt en heeft bijgedragen aan je score?`;
-      return `Bedankt voor je eerlijkheid — een **${score}**. Kun je me vertellen over een moment recentelijk waarop dingen niet zo soepel verliepen als je had gehoopt met Datagrow, en welke impact dat had?`;
+        return `Bedankt voor je **${score}**! Wat zit er achter die score? Is er een moment de laatste tijd geweest waarbij de samenwerking met Datagrow er echt uitsprong voor je?`;
+      return `Bedankt voor je eerlijkheid — een **${score}**. Wat zit er achter die score? Is er iets de laatste tijd voorgevallen waarbij het niet liep zoals je had gehoopt?`;
     },
     placeholder: "Beschrijf een concrete ervaring...",
   },
@@ -31,14 +31,14 @@ const questions = [
     id: "grower_positive",
     type: "text",
     bot: (_, grower) =>
-      `Kun je me vertellen over een specifiek moment recentelijk waarop de bijdrage van **${grower}** een significant positieve impact had op je werk of projectdoelen?`,
+      `Kun je een moment noemen waarbij **${grower}** de laatste tijd echt het verschil maakte? Iets waarbij je dacht: fijn dat die hier zit?`,
     placeholder: "Beschrijf een concreet voorbeeld...",
   },
   {
     id: "grower_improve",
     type: "text",
     bot: (_, grower) =>
-      `En aan de andere kant — kun je je gevallen herinneren waarin je vond dat de aanpak van **${grower}** anders of verbeterd had kunnen worden?`,
+      `En aan de andere kant: zijn er momenten geweest waarbij je dacht dat het anders of beter had gekund?`,
     placeholder: "Beschrijf wat er beter had gekund...",
     optional: true,
   },
@@ -46,14 +46,14 @@ const questions = [
     id: "datagrow_collab",
     type: "text",
     bot: () =>
-      `Kun je een recente interactie of situatie beschrijven waarin je contact opnam met Datagrow voor communicatie, ondersteuning of bereikbaarheid? Loop met me door wat er gebeurde, en hoe die ervaring voor je was.`,
+      `Hoe verloopt het contact met ons als partij? Denk aan bereikbaarheid en hoe snel je een reactie krijgt. Hoe ervaar je dat in de praktijk?`,
     placeholder: "Beschrijf je ervaring met Datagrow...",
   },
   {
     id: "improvement",
     type: "text",
     bot: () =>
-      `Zijn er de afgelopen maanden specifieke uitdagingen of frustraties geweest die je hebt ervaren, waarbij je vond dat Datagrow andere of aanvullende ondersteuning had kunnen bieden? *(optioneel — druk op Enter om over te slaan)*`,
+      `Zijn er de afgelopen tijd dingen geweest waarbij je dacht: hier had ik meer of andere ondersteuning van Datagrow verwacht? *(optioneel — druk op Enter om over te slaan)*`,
     placeholder: "Beschrijf eventuele uitdagingen...",
     optional: true,
   },
@@ -61,7 +61,7 @@ const questions = [
     id: "expansion",
     type: "text",
     bot: () =>
-      `Zijn er, naast ons huidige werk, recentelijk uitdagingen of initiatieven geweest binnen andere teams of afdelingen in je organisatie waarbij je dacht: 'Als we hier maar meer data-expertise hadden...'? *(optioneel — druk op Enter om over te slaan)*`,
+      `Spelen er buiten ons huidige werk ook vraagstukken binnen andere teams of afdelingen waarbij je denkt: daar zou data-expertise ook goed van pas komen? *(optioneel — druk op Enter om over te slaan)*`,
     placeholder: "Beschrijf eventuele mogelijkheden...",
     optional: true,
   },
